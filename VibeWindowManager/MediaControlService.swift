@@ -283,6 +283,7 @@ final class MediaControlService: ObservableObject {
     // dropped the moment Spotify launches so it owns its own routing.
 
     func setAirPodsCaptureEnabled(_ enabled: Bool) {
+        guard enabled != airPodsCaptureActive else { return }
         airPodsCaptureActive = enabled
         if enabled {
             registerRemoteCommands()
@@ -305,8 +306,8 @@ final class MediaControlService: ObservableObject {
             command.isEnabled = true
             command.addTarget(handler: launchHandler)
         }
-        center.pauseCommand.isEnabled = true
-        center.pauseCommand.addTarget { _ in .success }
+        // The placeholder has no audio to pause when FaceTime interrupts playback.
+        center.pauseCommand.isEnabled = false
     }
 
     private func unregisterRemoteCommands() {
@@ -330,11 +331,11 @@ final class MediaControlService: ObservableObject {
         let info: [String: Any] = [
             MPMediaItemPropertyTitle: "Spotify — click to resume",
             MPMediaItemPropertyArtist: "VibeWindowManager",
-            MPNowPlayingInfoPropertyPlaybackRate: 1.0,
+            MPNowPlayingInfoPropertyPlaybackRate: 0.0,
             MPMediaItemPropertyPlaybackDuration: 0.0,
         ]
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
-        MPNowPlayingInfoCenter.default().playbackState = .playing
+        MPNowPlayingInfoCenter.default().playbackState = .paused
         decoyHoldsNowPlaying = true
     }
 
